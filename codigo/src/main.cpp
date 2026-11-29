@@ -8,6 +8,67 @@
 using namespace std;
 
 
+    vector<Image> DividirImagemEmPecas(const Image& Imagem_original, int N)
+    {
+
+
+    vector<Image> pecas;
+
+    int Largura = Imagem_original.width;
+    int Altura = Imagem_original.height;
+
+    int linhas = N;
+    int colunas = N;//3X3 por exemplo,visualizacao fica dificil c tanta conta
+
+    for (int i = 0; i < linhas; i++) { //uniformizando o calculo para diferentes N
+
+        for (int j = 0; j < colunas; j++) {
+
+            int X = j * Largura / N; //divide por qnts pixels vai ter cada quadrado
+            int Y = i * Altura / N;
+
+            int XFinal = (j + 1) * Largura / N;
+            int YFinal = (i + 1) * Altura / N;
+
+            int larguraRecorte = XFinal - X;
+            int alturaRecorte = YFinal - Y;
+
+            if (i == linhas - 1 && j == colunas - 1) {
+                continue;
+            }// o ultimo quadrado
+
+            Rectangle Recorte = {
+                (float)X,
+                (float)Y,
+                (float)larguraRecorte,
+                (float)alturaRecorte
+            };
+
+            Image peca = ImageFromImage(Imagem_original, Recorte);
+
+            if (!IsImageValid(peca)) {
+
+                cout << "Pecas invalidas.\n";
+                return {};//nada;
+            };
+
+            pecas.push_back(peca);
+        }
+    }
+
+
+    cout << "Quantidade de pecas: " << pecas.size() << "\n";
+
+    for (int i = 0; i < pecas.size(); i++) {
+
+        cout << "Peca " << i + 1 << ": "
+             << pecas[i].width << " x "
+             << pecas[i].height << "\n";
+    }
+
+    return pecas;
+    }
+
 bool Adjacentes(int indiceA, int indiceB, int N){
 int linhaA = indiceA / N;//pos x 
 int colunaA = indiceA % N; //pos y
@@ -47,66 +108,15 @@ int main() {
 
     int N;
     cin >> N;
+    
 
     if (N < 2 || N > 6) {
         cout << "O programa apenas aceita dimensoes de 2 á 6";
         return 1;
     }
 
-    vector<Image> pecas;
-
-    int Largura = Imagem_original.width;
-    int Altura = Imagem_original.height;
-
-    int linhas = N;
-    int colunas = N;
-
-    for (int i = 0; i < linhas; i++) { //uniformizando o calculo para diferentes N
-
-        for (int j = 0; j < colunas; j++) {
-
-            int X = j * Largura / N;
-            int Y = i * Altura / N;
-
-            int XFinal = (j + 1) * Largura / N;
-            int YFinal = (i + 1) * Altura / N;
-
-            int larguraRecorte = XFinal - X;
-            int alturaRecorte = YFinal - Y;
-
-            if (i == linhas - 1 && j == colunas - 1) {
-                continue;
-            }// o ultimo quadrado
-
-            Rectangle Recorte = {
-                (float)X,
-                (float)Y,
-                (float)larguraRecorte,
-                (float)alturaRecorte
-            };
-
-            Image peca = ImageFromImage(Imagem_original, Recorte);
-
-            if (!IsImageValid(peca)) {
-
-                cout << "Pecas invalidas.\n";
-                return 1;
-            }
-
-            pecas.push_back(peca);
-        }
-    }
-
+    vector<Image> pecas = DividirImagemEmPecas(Imagem_original,N);
     UnloadImage(Imagem_original);
-
-    cout << "Quantidade de pecas: " << pecas.size() << "\n";
-
-    for (int i = 0; i < pecas.size(); i++) {
-
-        cout << "Peca " << i + 1 << ": "
-             << pecas[i].width << " x "
-             << pecas[i].height << "\n";
-    }
 
     int tamanhoJanela = 800;
 
@@ -242,9 +252,9 @@ if(tabuleiro[N*N-1]!=-1){
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        for (int i = 0; i < linhas; i++) {
+        for (int i = 0; i < N; i++) {
 
-            for (int j = 0; j < colunas; j++) {
+            for (int j = 0; j < N; j++) {
 
                 // 1. Calcula a posição da célula na janela
                 float X = 32 + j * tamanhoCedula;
