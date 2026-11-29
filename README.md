@@ -1,104 +1,151 @@
+# Racha Cuca
 
-## Estado atual do desenvolvimento
+Quebra-cabeça deslizante desenvolvido em C++ utilizando a biblioteca Raylib.
 
-**Progresso geral estimado: 50%.**
+Projeto da disciplina **SIN216 — Programação e Estruturas de Dados II**, do curso de Sistemas de Informação da Universidade Federal de Viçosa (UFV), Campus Rio Paranaíba.
 
-As funcionalidades centrais do simulador estão aproximadamente 83% concluídas (5 de 6 marcos de desenvolvimento). A estimativa geral também considera testes, documentação e preparação da entrega.
+## 1. Sobre o projeto
 
-### Implementado
+O Racha Cuca é um jogo em que uma imagem é dividida em várias peças, organizadas em um tabuleiro. O jogador deve movimentar as peças pelo espaço vazio até conseguir reconstruir a imagem.
 
-- Carregamento e validação da imagem.
-- Entrada de N, aceitando valores de 2 a 6.
-- Divisão da imagem em N × N regiões.
-- Cálculo dos recortes para imagens cujas dimensões não são divisíveis igualmente por N.
-- Retirada da região inferior direita.
-- Conversão das peças em texturas da Raylib.
-- Representação lógica do tabuleiro utilizando vector<int>, com -1 para o espaço vazio.
-- Exibição gráfica do tabuleiro.
-- Identificação das coordenadas dos cliques.
-- Validação da adjacência entre peças e espaço vazio.
-- Movimentação de peças por cliques.
-- Embaralhamento com 100 movimentos válidos.
-- Detecção da configuração final e mensagem de vitória.
+É possível escolher o tamanho do tabuleiro, de 2 × 2 até 6 × 6. A posição inferior direita fica vazia e é utilizada para movimentar as demais peças.
+
+## 2. Funcionalidades
+
+O programa possui as seguintes funcionalidades:
+
+- Carregamento de uma imagem e divisão em peças.
+- Escolha do tamanho do tabuleiro, de 2 a 6.
+- Ajuste dos recortes para imagens cujas dimensões não são divisíveis igualmente por N.
+- Exibição das peças em uma janela gráfica.
+- Movimentação das peças utilizando o mouse.
+- Verificação se a peça selecionada está ao lado do espaço vazio.
+- Embaralhamento do tabuleiro por movimentos válidos.
+- Armazenamento dos movimentos realizados durante o embaralhamento.
+- Exibição da solução passo a passo ao pressionar a tecla **ESPAÇO**.
+- Identificação de quando o jogador termina o quebra-cabeça.
 - Liberação das texturas e encerramento da janela.
 
-### Pendente
+## 3. Tecnologias e estruturas utilizadas
 
-- Registrar os movimentos realizados durante o embaralhamento.
-- Apresentar a solução passo a passo, permitindo acompanhar a reconstrução da imagem.
-- Completar os testes exigidos pelo enunciado.
-- Finalizar a documentação de instalação e execução.
-- Preparar o relatório em PDF.
-- Organizar e testar o pacote ZIP de entrega.
-- Preparar a apresentação do projeto.# Racha Cuca
+- **C++17:** linguagem utilizada no desenvolvimento.
+- **Raylib:** biblioteca utilizada para carregar a imagem e criar a interface gráfica.
+- **`std::vector<int>`:** utilizado para representar as posições das peças no tabuleiro. O valor `-1` indica o espaço vazio.
+- **`std::stack<Movimento>`:** utilizada para guardar os movimentos do embaralhamento e recuperá-los na ordem inversa.
+- **Git e GitHub:** utilizados para versionar o projeto.
 
-**Um quebra-cabeça deslizante desenvolvido em C++ com Raylib.**
+## 4. Requisitos
 
-Projeto acadêmico da disciplina **SIN216 — Programação e Estruturas de Dados II**, do curso de Bacharelado em Sistemas de Informação da Universidade Federal de Viçosa (UFV), Campus Rio Paranaíba.
+Para compilar o projeto, é necessário ter:
 
-## Sobre o projeto
+- Linux.
+- Compilador C++ com suporte ao C++17.
+- GNU Make.
+- Raylib.
+- Bibliotecas necessárias para a execução gráfica.
 
-O Racha Cuca é um simulador de quebra-cabeça deslizante (*sliding puzzle*). A proposta é carregar uma imagem, dividi-la em peças organizadas em um tabuleiro de dimensão **N × N** e permitir que o jogador reorganize as peças utilizando o espaço vazio.
+O executável incluído no projeto foi compilado para Linux x86-64. A Raylib está incorporada ao executável, mas ainda são necessárias algumas bibliotecas do sistema para executá-lo.
 
-O projeto prevê tabuleiros de dimensão **2 × 2 até 6 × 6**. A última região da imagem, no canto inferior direito, é removida para representar o espaço vazio do quebra-cabeça.
+## 5. Instalação
 
-O objetivo é aplicar conceitos de programação e estruturas de dados em uma aplicação gráfica, priorizando uma implementação funcional, organizada e compreensível.
+Em distribuições baseadas em Ubuntu, instale as dependências com:
 
-## Tecnologias utilizadas
+```bash
+sudo apt update
+sudo apt install -y build-essential git libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
+```
 
-- **C++** — linguagem de programação.
-- **Raylib** — carregamento de imagens, criação da janela e renderização gráfica.
-- **STL (`std::vector`)** — armazenamento das peças, texturas e representação lógica do tabuleiro.
-- **Git e GitHub** — versionamento e registro da evolução do projeto.
+### Instalação da Raylib
 
-## Estado atual do desenvolvimento
+Caso a Raylib não esteja disponível nos repositórios do sistema, é possível compilá-la a partir do código-fonte:
 
-O projeto está em desenvolvimento. As funcionalidades concluídas e pendentes estão separadas abaixo.
+```bash
+git clone https://github.com/raysan5/raylib.git
+cd raylib
+git checkout 20a738b
+cd src
+make PLATFORM=PLATFORM_DESKTOP
+sudo make install
+```
 
-### Implementado
+O projeto foi compilado utilizando o commit `20a738b` da Raylib, versão de desenvolvimento 6.5.
 
-- Carregamento e validação da imagem de entrada.
-- Divisão da imagem em regiões conforme o valor de **N**.
-- Cálculo dos limites dos recortes para imagens cujas dimensões não são divisíveis igualmente por **N**.
-- Remoção do recorte inferior direito, reservado ao espaço vazio.
-- Conversão dos recortes em texturas da Raylib.
-- Exibição das peças em uma grade dimensionada conforme **N**.
-- Representação lógica do tabuleiro por um vetor de inteiros: cada posição guarda o identificador de uma peça, enquanto **-1** representa o espaço vazio.
-- Protótipo de conversão das coordenadas do mouse em linha, coluna e índice do tabuleiro.
+## 6. Compilação
 
-### Em desenvolvimento
+Na pasta principal do projeto, execute:
 
-- Validação dos cliques dentro dos limites do tabuleiro.
-- Movimentação de peças somente quando houver adjacência ao espaço vazio.
-- Embaralhamento por movimentos válidos e verificação de conclusão do jogo.
-- Apresentação de uma sequência de solução.
-- Histórico de movimentos em árvore, com desfazer, refazer e preservação de ramificações.
-- Exportação e importação do histórico no formato exigido pelo projeto.
-- Reprodução de uma ramificação do histórico.
-- Testes dos diferentes tamanhos de tabuleiro e dos casos de entrada inválida.
+```bash
+g++ -std=c++17 -Wall -Wextra codigo/src/main.cpp -o racha_cuca -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+```
 
-## Organização do repositório
+Após a compilação, será criado o executável `racha_cuca`.
+
+## 7. Como executar
+
+Na pasta principal do projeto, execute:
+
+```bash
+./racha_cuca
+```
+
+O programa solicitará o tamanho do tabuleiro. Informe um número entre 2 e 6.
+
+A imagem utilizada pelo jogo deve estar no seguinte caminho:
+
+```text
+codigo/assets/imagem_teste.png
+```
+
+É importante executar o programa a partir da pasta principal do projeto, pois o caminho da imagem é relativo a ela.
+
+### Controles
+
+| Entrada | Ação |
+|---|---|
+| Mouse | Selecionar e movimentar uma peça, desde que esteja ao lado do espaço vazio. |
+| ESPAÇO | Mostrar o próximo movimento da solução. |
+
+## 8. Organização dos arquivos
 
 ```text
 RachaCuca/
+├── .vscode/
+│   └── tasks.json
 ├── codigo/
 │   ├── assets/
 │   │   └── imagem_teste.png
 │   └── src/
 │       └── main.cpp
+├── docs/
+│   ├── testes/
+│   └── COMANDOS.md
 ├── versoes/
 │   ├── 2026-11-21_imagem_recortes_texturas_2x2.cpp
 │   ├── 2026-11-22_recorte_e_exibicao_estatica.cpp
 │   ├── 2026-11-24_antes_tabuleiro_logico.cpp
 │   └── 2026-11-24_identificacao_cliques_mouse.cpp
 ├── .gitignore
+├── racha_cuca
 └── README.md
 ```
 
-A pasta `versoes/` mantém cópias de etapas anteriores, permitindo acompanhar a evolução da implementação. O código principal em desenvolvimento está em `codigo/src/main.cpp`.
+- `codigo/src/`: código principal do jogo.
+- `codigo/assets/`: imagem utilizada no quebra-cabeça.
+- `docs/`: arquivos de documentação e testes.
+- `versoes/`: versões anteriores do código, guardadas durante o desenvolvimento.
+- `.vscode/`: configurações utilizadas no VS Code.
+- `racha_cuca`: executável do jogo.
 
-## Próximas etapas
+## 9. Testes
 
-As próximas etapas priorizam tornar o quebra-cabeça jogável, implementar o histórico e os recursos de persistência, realizar os testes e finalizar as instruções de compilação e execução.
+Foram testados o carregamento e o recorte da imagem, diferentes tamanhos de tabuleiro, a movimentação das peças, o embaralhamento e a apresentação da solução.
 
-> **Status:** projeto acadêmico em desenvolvimento.
+Também foram verificadas entradas inválidas, imagens cujas dimensões não são divisíveis igualmente pelo tamanho do tabuleiro e o encerramento do programa com a liberação das texturas.
+
+## 10. Observações
+
+O projeto inclui o código-fonte e um executável para Linux x86-64.
+
+Caso o executável não funcione em outro ambiente, pode ser necessário instalar as bibliotecas do sistema ou compilar o projeto novamente seguindo as instruções acima.
+
+A imagem `imagem_teste.png` também deve ser mantida no caminho indicado para que o programa consiga carregá-la.
