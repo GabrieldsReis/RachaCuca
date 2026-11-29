@@ -8,6 +8,7 @@
 using namespace std;
 
 
+
     vector<Image> DividirImagemEmPecas(const Image& Imagem_original, int N)
     {
 
@@ -87,13 +88,48 @@ bool vertical = colunaA == colunaB &&
 }
 
 
-int procura_i(const vector<int>& tabuleiro,int N){
+int procura_vazio(const vector<int>& tabuleiro,int N){
     for(int i=0;i<N*N;i++){
     if(tabuleiro[i]==-1){
         return i;
     }
     
 }return -1;
+}
+struct Movimento {
+    int indiceVazio;
+    int indicePeca;
+};
+
+vector<Movimento> EmbaralharTabuleiro(int N, vector<int>& tabuleiro) {
+
+    vector<int> VizinhosValidos;
+    vector<Movimento> historico; 
+
+    for (int j = 0; j < 30; j++) {
+        VizinhosValidos.clear();
+
+        int indiceVazio = procura_vazio(tabuleiro, N);
+
+        for (int i = 0; i < N * N; i++) {
+            if (Adjacentes(i, indiceVazio, N)) {
+                VizinhosValidos.push_back(i);
+            }
+        }
+
+        if (VizinhosValidos.empty()) {
+            break;
+        }
+
+        int sorteio = rand() % VizinhosValidos.size();
+        int indiceVizinho = VizinhosValidos[sorteio];
+
+        swap(tabuleiro[indiceVazio], tabuleiro[indiceVizinho]);
+        
+    
+historico.push_back({indiceVazio,indiceVizinho});
+   }
+   return historico;
 }
 
 
@@ -103,7 +139,7 @@ int main() {
 
     if (!IsImageValid(Imagem_original)) {
         cout << "Erro ao carregar imagem.\n";
-        return 1;
+        return -1;
     }
 
     int N;
@@ -112,15 +148,16 @@ int main() {
 
     if (N < 2 || N > 6) {
         cout << "O programa apenas aceita dimensoes de 2 á 6";
-        return 1;
+        return -1;
     }
+    srand(time(nullptr));
 
     vector<Image> pecas = DividirImagemEmPecas(Imagem_original,N);
     UnloadImage(Imagem_original);
 
-    int tamanhoJanela = 800;
+    int tamanhoJanela = 800; //tanto faz o tamanho
 
-    InitWindow(tamanhoJanela, tamanhoJanela, "TestesRachaCuca");
+    InitWindow(tamanhoJanela, tamanhoJanela, "TestesRachaCuca"); //800x800
     SetTargetFPS(60);
 
     vector<Texture2D> Texturas;
@@ -156,38 +193,18 @@ int main() {
 
     pecas.clear();
 
-    vector<int> tabuleiro(N*N); //preciso criar a logica da mudanca de posicoes
-//o usarei como indice para o desenho
+    vector<int> tabuleiro(N*N); //indice da ordem estabelecida na funcao "dividir em pecas"
 for(int i=0;i<(N*N-1);i++){
  tabuleiro[i]= i;
 }
-tabuleiro[N*N-1] = -1;
+tabuleiro[N*N-1] = -1;//ultima posicao eh o vazio,pq na funcao so pula ele,eh so pra indicar aonde ele ta,usar null ia so dificultar
 
-    float tamanhoCedula = ((float)tamanhoJanela - 2 * 32) / N;
-
-vector<int>VizinhosValidos;
-srand(time(nullptr));
-for(int j=0;j<100;j++){
-VizinhosValidos.clear();
-
-int indiceVazio = procura_i(tabuleiro, N); //aonde esta a posicao vazio
-
-for(int i=0;i<N*N;i++){
-    if(Adjacentes(i,indiceVazio,N)){
-        VizinhosValidos.push_back(i);
-    }
-    
-}
-if (VizinhosValidos.empty()) {
-    break;
-}
-
-int sorteio = rand() % VizinhosValidos.size();
-int indiceVizinho = VizinhosValidos[sorteio];
-swap(tabuleiro[indiceVazio],tabuleiro[indiceVizinho]);
-}
+    float tamanhoCedula = ((float)tamanhoJanela - 2 * 32) / N; //800-64/3 por exemplo eh o tamanho de cada quadradinho
 
 
+
+
+vector <Movimento> historico = EmbaralharTabuleiro (N,tabuleiro);
 
 bool venceu = false;
     while (!WindowShouldClose() && !venceu) {
@@ -211,7 +228,7 @@ int coluna = (posicao.x-32)/tamanhoCedula;
 int linha = (posicao.y-32)/tamanhoCedula;
 int indice = linha*N+coluna; //aonde foi o click
 
-int indiceVazio = procura_i(tabuleiro, N); //aonde esta a posicao vazio
+int indiceVazio = procura_vazio(tabuleiro, N); //aonde esta a posicao vazio
 
 
 cout << "Linha: " << linha
