@@ -4,13 +4,13 @@
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
+#include <stack>
 
 using namespace std;
 
 
 
-    vector<Image> DividirImagemEmPecas(const Image& Imagem_original, int N)
-    {
+    vector<Image> DividirImagemEmPecas(const Image& Imagem_original, int N){
 
 
     vector<Image> pecas;
@@ -101,10 +101,10 @@ struct Movimento {
     int indicePeca;
 };
 
-vector<Movimento> EmbaralharTabuleiro(int N, vector<int>& tabuleiro) {
+stack<Movimento> EmbaralharTabuleiro(int N, vector<int>& tabuleiro) {
 
     vector<int> VizinhosValidos;
-    vector<Movimento> historico; 
+    stack<Movimento> historico;
 
     for (int j = 0; j < 30; j++) {
         VizinhosValidos.clear();
@@ -123,17 +123,28 @@ vector<Movimento> EmbaralharTabuleiro(int N, vector<int>& tabuleiro) {
 
         int sorteio = rand() % VizinhosValidos.size();
         int indiceVizinho = VizinhosValidos[sorteio];
-
+historico.push({indiceVazio, indiceVizinho});
         swap(tabuleiro[indiceVazio], tabuleiro[indiceVizinho]);
         
-    
-historico.push_back({indiceVazio,indiceVizinho});
-   }
+           }
    return historico;
 }
 
 
 int main() {
+    srand(time(nullptr));
+
+      int N;
+
+if (!(cin >> N)) {
+    cout << "Entrada invalida. Digite um numero inteiro.\n";
+    return 1;
+}
+    if (N < 2 || N > 6) {
+        cout << "O programa apenas aceita dimensoes de 2 á 6";
+        return -1;
+    }
+
 
     Image Imagem_original = LoadImage("codigo/assets/imagem_teste.png");
 
@@ -142,19 +153,17 @@ int main() {
         return -1;
     }
 
-    int N;
-    cin >> N;
+  
     
 
-    if (N < 2 || N > 6) {
-        cout << "O programa apenas aceita dimensoes de 2 á 6";
-        return -1;
-    }
-    srand(time(nullptr));
 
     vector<Image> pecas = DividirImagemEmPecas(Imagem_original,N);
     UnloadImage(Imagem_original);
 
+    if (pecas.size() != N * N - 1) {
+    cout << "Erro ao dividir a imagem em pecas.\n";
+    return 1;
+}
     int tamanhoJanela = 800; //tanto faz o tamanho
 
     InitWindow(tamanhoJanela, tamanhoJanela, "TestesRachaCuca"); //800x800
@@ -204,12 +213,34 @@ tabuleiro[N*N-1] = -1;//ultima posicao eh o vazio,pq na funcao so pula ele,eh so
 
 
 
-vector <Movimento> historico = EmbaralharTabuleiro (N,tabuleiro);
+stack <Movimento> historico = EmbaralharTabuleiro (N,tabuleiro);
+cout << "Movimentos armazenados: " << historico.size() << endl;
+
 
 bool venceu = false;
     while (!WindowShouldClose() && !venceu) {
        
-        
+        if (IsKeyPressed(KEY_SPACE) && !historico.empty()) {
+        Movimento movimento = historico.top();
+
+        swap(tabuleiro[movimento.indiceVazio],
+             tabuleiro[movimento.indicePeca]);
+
+        historico.pop();
+        venceu = true;
+
+for (int i = 0; i < N * N - 1; i++) {
+    if (tabuleiro[i] != i) {
+        venceu = false;
+        break;
+    }
+}
+
+if (tabuleiro[N * N - 1] != -1) {
+    venceu = false;
+}
+    }
+
         
 
 if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
@@ -242,20 +273,22 @@ if(indiceVazio!= -1){
 bool movimentoValido = Adjacentes(indice, indiceVazio, N);
 
 
-if (movimentoValido) {
+if (movimentoValido) {  
     swap(tabuleiro[indice], tabuleiro[indiceVazio]);
     venceu=true;
     
     for(int i=0;i<N*N-1;i++){
-    if(!(tabuleiro[i] == i)){ 
-venceu = false;
-break;
+         if((tabuleiro[i] != i )){ 
+              venceu = false;
+              break;
 
     }
+}
 if(tabuleiro[N*N-1]!=-1){
-    venceu=false;
-}
-}
+        venceu=false;
+    }
+
+
 
 }
 
